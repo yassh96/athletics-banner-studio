@@ -100,7 +100,21 @@ describe("sports event roster", () => {
     expect(svg).toContain("<rect ");
     expect(svg).toContain("<text ");
     expect(svg).toContain("BOYS - 7");
-    expect(svg).toContain("Athletics Kids Cup");
+    expect(svg).toContain(">Athletics</text>");
+    expect(svg).toContain(">Kids Cup</text>");
+    expect(svg).toContain(">No.</text>");
+    expect(svg).toContain(">Bib No.</text>");
+    expect(svg).toContain('text-anchor="start"');
+    expect(svg).toContain('text-anchor="middle"');
+  });
+
+  it("wraps arbitrary category counts cleanly by columns per row", () => {
+    const groups = Array.from({ length: 12 }, (_, i) => ({
+      category: `BOYS - ${i + 7}`,
+      students: [],
+    }));
+    const rows = splitGroupsByColumns(groups, 4);
+    expect(rows.map((r) => r.length)).toEqual([4, 4, 4]);
   });
 
   it("parses multi-sheet .xlsx files with messy title rows and fuzzy headers using sheet names as categories", () => {

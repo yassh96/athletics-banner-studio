@@ -720,13 +720,14 @@ body {
   min-width: 820px;
   aspect-ratio: var(--board-aspect, 12 / 8);
   background: #ffffff;
-  padding: 1.6% 2.1%;
+  border-radius: 0;
+  padding: 1.8% 2.2%;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
   display: flex;
   flex-direction: column;
-  gap: 1.2%;
+  gap: 1.6%;
   position: relative;
-  color: #20242c;
+  color: #000000;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -735,8 +736,8 @@ body {
   align-items: center;
   justify-content: center;
   position: relative;
-  padding-bottom: 1%;
-  border-bottom: 1.5px solid var(--board-border-color, #000000);
+  padding: 0.3% 0 0.6%;
+  background: #ffffff;
   flex-shrink: 0;
 }
 
@@ -744,29 +745,44 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.85em;
+  gap: 1.1em;
+}
+
+.board-brand-left,
+.board-brand-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.board-sport-tiles {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  flex-shrink: 0;
+}
+
+.sport-tile {
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 0.25em;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+}
+
+.sport-tile svg {
+  width: 1.05em;
+  height: 1.05em;
 }
 
 .board-icon-slot {
-  width: 2.3em;
-  height: 2.3em;
-  border-radius: 9999px;
-  background: var(--board-header-bg, #b91c1c);
-  color: #ffffff;
+  width: 2.4em;
+  height: 2.4em;
   display: grid;
   place-items: center;
   overflow: hidden;
   flex-shrink: 0;
-}
-
-.board-icon-slot.has-custom-logo {
-  background: transparent;
-  border-radius: 0.25em;
-}
-
-.board-icon-slot svg {
-  width: 1.3em;
-  height: 1.3em;
 }
 
 .board-slot-logo {
@@ -775,35 +791,47 @@ body {
   object-fit: contain;
 }
 
-.board-event-title {
-  font-size: 2.1em;
-  font-weight: 800;
-  color: var(--board-title-text, #111827);
+.board-title-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.board-title-kicker {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--board-title-text, #b91c1c);
   letter-spacing: -0.01em;
-  line-height: 1.1;
+}
+
+.board-event-title {
+  font-size: 1.95em;
+  font-weight: 800;
+  color: var(--board-title-text, #b91c1c);
+  letter-spacing: -0.015em;
+  line-height: 1.02;
 }
 
 .board-divider {
   width: 2px;
-  height: 1.9em;
+  height: 2.6em;
   background: var(--board-border-color, #000000);
 }
 
-.board-organizer {
-  font-size: 1.9em;
-  font-weight: 800;
-  color: var(--board-title-text, #111827);
-  line-height: 1.1;
+.board-sponsor-crest {
+  width: 2.1em;
+  height: 2.1em;
+  color: var(--board-border-color, #000000);
+  flex-shrink: 0;
 }
 
-.preview-template-note {
-  position: absolute;
-  top: 0.7rem;
-  right: 1rem;
-  font-size: 0.65rem;
+.board-organizer {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.35em;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
+  color: var(--board-title-text, #b91c1c);
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 
 .category-rows {
@@ -811,41 +839,44 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.4%;
+  justify-content: flex-start;
+  gap: 1.8%;
 }
 
 .category-row {
-  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.75%;
   min-height: 0;
-  display: grid;
-  gap: 0.65%;
 }
 
 .category-block {
+  width: calc((100% - (var(--max-row-cols, 5) - 1) * 0.75%) / var(--max-row-cols, 5));
   display: flex;
   flex-direction: column;
   border: 1.5px solid var(--board-border-color, #000000);
+  border-radius: 0;
   background: #ffffff;
   min-width: 0;
-  min-height: 0;
   overflow: hidden;
 }
 
 .category-title {
   margin: 0;
   background: var(--board-category-bg, #ffffff);
-  color: var(--board-category-text, #111827);
+  color: var(--board-category-text, #000000);
+  border-bottom: 1.5px solid var(--board-border-color, #000000);
+  border-radius: 0;
   text-align: center;
   font-weight: 700;
-  font-size: 1.05em;
-  padding: 0.28em 0.4em;
+  font-size: 0.92em;
+  padding: 0.24em 0.35em;
   letter-spacing: 0.03em;
   flex-shrink: 0;
 }
 
 .category-table {
-  flex: 1;
-  min-height: 0;
   display: flex;
   flex-direction: column;
 }
@@ -860,35 +891,30 @@ body {
   background: var(--board-header-bg, #b91c1c);
   color: var(--board-header-text, #ffffff);
   font-weight: 700;
-  font-size: 0.78em;
-  border-top: 1px solid var(--board-border-color, #000000);
-  border-bottom: 1px solid var(--board-border-color, #000000);
+  font-size: 0.68em;
+  border-bottom: 1.5px solid var(--board-border-color, #000000);
   flex-shrink: 0;
 }
 
 .category-table-head .grid-cell {
-  padding: 0.3em 0.25em;
-  line-height: 1.15;
+  padding: 0.26em 0.22em;
+  line-height: 1.12;
 }
 
 .category-table-body {
-  flex: 1;
-  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 .participant-row {
-  flex: 1;
-  min-height: 0;
-  font-size: var(--row-font-size, 8px);
-  color: var(--board-row-text, #111827);
+  font-size: var(--row-font-size, 7.5px);
+  color: var(--board-row-text, #000000);
   background: var(--board-row-even-bg, #ffffff);
   border-bottom: 1px solid var(--board-border-color, #000000);
 }
 
 .participant-row:nth-child(even) {
-  background: var(--board-row-odd-bg, #f8fafc);
+  background: var(--board-row-odd-bg, #ffffff);
 }
 
 .participant-row:last-child {
@@ -900,12 +926,19 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: calc(0.14em * var(--board-row-padding, 1)) 0.25em;
+  padding: calc(0.11em * var(--board-row-padding, 1)) 0.22em;
   border-right: 1px solid var(--board-border-color, #000000);
   overflow-wrap: anywhere;
   word-break: break-word;
   line-height: 1.12;
   min-width: 0;
+}
+
+.grid-cell-left {
+  justify-content: flex-start;
+  text-align: left;
+  padding-left: 0.4em;
+  padding-right: 0.3em;
 }
 
 .grid-cell:last-child {
@@ -914,18 +947,6 @@ body {
 
 .empty-preview-row {
   color: #94a3b8;
-}
-
-.board-specimen-mark {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.4rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  flex-shrink: 0;
 }
 
 .preview-caption {

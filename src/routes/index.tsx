@@ -110,8 +110,11 @@ function CategoryTable({
 }) {
   const rowFontSize =
     group.students.length > 0
-      ? Math.min(fontSize, Math.max(5, (110 / group.students.length) * (1.15 - rowPadding * 0.12)))
-      : fontSize;
+      ? Math.min(
+          fontSize * 0.82,
+          Math.max(3.6, (165 / group.students.length) * (1.1 - rowPadding * 0.1)),
+        )
+      : fontSize * 0.82;
 
   return (
     <section
@@ -122,15 +125,15 @@ function CategoryTable({
       <div className="category-table" role="table" aria-label={`${group.category} student list`}>
         <div className="category-table-head board-grid-cells" role="row">
           <div className="grid-cell" role="columnheader">
-            No
+            No.
           </div>
           <div className="grid-cell" role="columnheader">
-            Bib No
+            Bib No.
           </div>
-          <div className="grid-cell" role="columnheader">
+          <div className="grid-cell grid-cell-left" role="columnheader">
             Name of the Student
           </div>
-          <div className="grid-cell" role="columnheader">
+          <div className="grid-cell grid-cell-left" role="columnheader">
             School Name
           </div>
         </div>
@@ -152,10 +155,10 @@ function CategoryTable({
                 <div className="grid-cell" role="cell">
                   {student.bibNo || "—"}
                 </div>
-                <div className="grid-cell student-name-cell" role="cell">
+                <div className="grid-cell grid-cell-left student-name-cell" role="cell">
                   {student.studentName}
                 </div>
-                <div className="grid-cell student-school-cell" role="cell">
+                <div className="grid-cell grid-cell-left student-school-cell" role="cell">
                   {student.schoolName || "—"}
                 </div>
               </div>
@@ -168,10 +171,10 @@ function CategoryTable({
               <div className="grid-cell" role="cell">
                 —
               </div>
-              <div className="grid-cell" role="cell">
+              <div className="grid-cell grid-cell-left" role="cell">
                 —
               </div>
-              <div className="grid-cell" role="cell">
+              <div className="grid-cell grid-cell-left" role="cell">
                 —
               </div>
             </div>
@@ -185,6 +188,7 @@ function CategoryTable({
 function SportsNoticeBoard() {
   const rosterInput = useRef<HTMLInputElement>(null);
   const logoInput = useRef<HTMLInputElement>(null);
+  const sponsorLogoInput = useRef<HTMLInputElement>(null);
   const [students, setStudents] = useState<StudentEntry[]>([]);
   const [rosterName, setRosterName] = useState("");
   const [rosterStatus, setRosterStatus] = useState("");
@@ -195,6 +199,8 @@ function SportsNoticeBoard() {
   const [organizer, setOrganizer] = useState("UBS");
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
   const [logoName, setLogoName] = useState("");
+  const [sponsorLogoDataUrl, setSponsorLogoDataUrl] = useState<string | null>(null);
+  const [sponsorLogoName, setSponsorLogoName] = useState("");
   const [fontSize, setFontSize] = useState(10);
   const [rowPadding, setRowPadding] = useState(1);
   const [widthFt, setWidthFt] = useState(12);
@@ -236,6 +242,10 @@ function SportsNoticeBoard() {
     () => splitGroupsByColumns(groups, columnsPerRow),
     [groups, columnsPerRow],
   );
+  const maxRowCols = useMemo(
+    () => Math.max(1, ...categoryRows.map((row) => row.length)),
+    [categoryRows],
+  );
   const svgMarkup = useMemo(
     () =>
       createBoardSvg({
@@ -248,6 +258,7 @@ function SportsNoticeBoard() {
         columnWidths,
         colors,
         logoDataUrl,
+        sponsorLogoDataUrl,
         categoryRows,
       }),
     [
@@ -260,6 +271,7 @@ function SportsNoticeBoard() {
       columnWidths,
       colors,
       logoDataUrl,
+      sponsorLogoDataUrl,
       categoryRows,
     ],
   );
@@ -418,7 +430,7 @@ function SportsNoticeBoard() {
     if (file) void importRoster(file);
   }
 
-  function handleLogoFile(file: File | undefined) {
+  function handleLogoFile(file: File | undefined, target: "event" | "sponsor" = "event") {
     if (!file) return;
     const acceptedType = file.type === "image/png" || file.type === "image/jpeg";
     const acceptedExtension = /\.(png|jpe?g)$/i.test(file.name);
@@ -431,8 +443,13 @@ function SportsNoticeBoard() {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setLogoDataUrl(reader.result);
-        setLogoName(file.name);
+        if (target === "sponsor") {
+          setSponsorLogoDataUrl(reader.result);
+          setSponsorLogoName(file.name);
+        } else {
+          setLogoDataUrl(reader.result);
+          setLogoName(file.name);
+        }
       }
     };
     reader.onerror = () => {
@@ -640,9 +657,9 @@ function SportsNoticeBoard() {
                 className="visually-hidden-input"
                 type="file"
                 accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-                aria-label="Upload board logo"
+                aria-label="Upload event logo"
                 onChange={(event) => {
-                  handleLogoFile(event.currentTarget.files?.[0]);
+                  handleLogoFile(event.currentTarget.files?.[0], "event");
                   event.currentTarget.value = "";
                 }}
               />
@@ -652,7 +669,7 @@ function SportsNoticeBoard() {
                 className="logo-upload-button"
                 onClick={() => logoInput.current?.click()}
               >
-                <ImagePlus aria-hidden="true" /> {logoName ? "Change logo" : "Add logo"}
+                <ImagePlus aria-hidden="true" /> {logoName ? "Change event logo" : "Event logo"}
               </Button>
               {logoName && (
                 <Button
@@ -660,8 +677,8 @@ function SportsNoticeBoard() {
                   variant="ghost"
                   size="icon"
                   className="remove-logo-button"
-                  aria-label="Remove uploaded logo"
-                  title="Remove logo"
+                  aria-label="Remove uploaded event logo"
+                  title="Remove event logo"
                   onClick={() => {
                     setLogoDataUrl(null);
                     setLogoName("");
@@ -670,7 +687,46 @@ function SportsNoticeBoard() {
                   <X aria-hidden="true" />
                 </Button>
               )}
-              <span className="logo-file-name">{logoName || "PNG or JPEG"}</span>
+              <span className="logo-file-name">{logoName || "PNG/JPEG"}</span>
+            </div>
+            <div className="logo-control-row">
+              <input
+                ref={sponsorLogoInput}
+                className="visually-hidden-input"
+                type="file"
+                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                aria-label="Upload sponsor logo"
+                onChange={(event) => {
+                  handleLogoFile(event.currentTarget.files?.[0], "sponsor");
+                  event.currentTarget.value = "";
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                className="logo-upload-button"
+                onClick={() => sponsorLogoInput.current?.click()}
+              >
+                <ImagePlus aria-hidden="true" />{" "}
+                {sponsorLogoName ? "Change sponsor logo" : "Sponsor logo"}
+              </Button>
+              {sponsorLogoName && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="remove-logo-button"
+                  aria-label="Remove uploaded sponsor logo"
+                  title="Remove sponsor logo"
+                  onClick={() => {
+                    setSponsorLogoDataUrl(null);
+                    setSponsorLogoName("");
+                  }}
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              )}
+              <span className="logo-file-name">{sponsorLogoName || "PNG/JPEG"}</span>
             </div>
           </section>
 
@@ -754,7 +810,7 @@ function SportsNoticeBoard() {
                 </Button>
                 <Slider
                   min={2}
-                  max={7}
+                  max={6}
                   step={1}
                   value={[columnsPerRow]}
                   onValueChange={(values) => {
@@ -768,15 +824,15 @@ function SportsNoticeBoard() {
                   variant="outline"
                   size="icon"
                   aria-label="More columns per row"
-                  disabled={columnsPerRow >= 7}
-                  onClick={() => setColumnsPerRow((value) => Math.min(7, value + 1))}
+                  disabled={columnsPerRow >= 6}
+                  onClick={() => setColumnsPerRow((value) => Math.min(6, value + 1))}
                 >
                   <Plus aria-hidden="true" />
                 </Button>
               </div>
               <div className="range-ends">
                 <span>2</span>
-                <span>7</span>
+                <span>6</span>
               </div>
             </div>
             <div className="setting-control">
@@ -879,6 +935,7 @@ function SportsNoticeBoard() {
                   ["rowOddBg", "Odd Row Bg"],
                   ["rowText", "Row Text"],
                   ["borderColor", "Grid Border"],
+                  ["titleText", "Header Text"],
                 ] as const
               ).map(([key, label]) => (
                 <label className="color-picker-item" key={key}>
@@ -1160,31 +1217,91 @@ function SportsNoticeBoard() {
             >
               <div className="board-branding">
                 <div className="board-brand-line">
-                  <span
-                    className={`board-icon-slot${logoDataUrl ? " has-custom-logo" : ""}`}
-                    aria-hidden="true"
-                  >
+                  <div className="board-brand-left">
                     {logoDataUrl ? (
-                      <img className="board-slot-logo" src={logoDataUrl} alt="" />
+                      <span className="board-icon-slot" aria-hidden="true">
+                        <img className="board-slot-logo" src={logoDataUrl} alt="" />
+                      </span>
                     ) : (
-                      <Trophy />
+                      <div className="board-sport-tiles" aria-hidden="true">
+                        <span className="sport-tile" style={{ backgroundColor: colors.headerBg }}>
+                          <Trophy />
+                        </span>
+                        <span className="sport-tile" style={{ backgroundColor: "#0284C7" }}>
+                          <Trophy />
+                        </span>
+                        <span className="sport-tile" style={{ backgroundColor: "#16A34A" }}>
+                          <Trophy />
+                        </span>
+                      </div>
                     )}
-                  </span>
-                  <span className="board-event-title">{eventTitle || "Event title"}</span>
+                    {/^athletics\s+.+/i.test(eventTitle.trim()) ? (
+                      <div className="board-title-stack">
+                        <span className="board-title-kicker">
+                          {eventTitle.trim().split(/\s+/)[0]}
+                        </span>
+                        <span className="board-event-title">
+                          {eventTitle.trim().replace(/^athletics\s+/i, "")}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="board-event-title">{eventTitle || "Event title"}</span>
+                    )}
+                  </div>
                   <span className="board-divider" aria-hidden="true" />
-                  <span className="board-organizer">{organizer || "Organiser"}</span>
+                  <div className="board-brand-right">
+                    {sponsorLogoDataUrl ? (
+                      <span className="board-icon-slot" aria-hidden="true">
+                        <img className="board-slot-logo" src={sponsorLogoDataUrl} alt="" />
+                      </span>
+                    ) : (organizer || "").trim().toUpperCase() === "UBS" ? (
+                      <svg
+                        className="board-sponsor-crest"
+                        viewBox="0 0 36 36"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <line
+                          x1="7"
+                          y1="29"
+                          x2="29"
+                          y2="7"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                        />
+                        <line
+                          x1="29"
+                          y1="29"
+                          x2="7"
+                          y2="7"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                        />
+                        <line
+                          x1="18"
+                          y1="4"
+                          x2="18"
+                          y2="32"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                        />
+                        <circle cx="10" cy="26" r="3" stroke="currentColor" strokeWidth="2" />
+                        <circle cx="26" cy="26" r="3" stroke="currentColor" strokeWidth="2" />
+                      </svg>
+                    ) : null}
+                    <span className="board-organizer">{organizer || "Organiser"}</span>
+                  </div>
                 </div>
               </div>
-              {students.length === 0 && (
-                <span className="preview-template-note">ROSTER PREVIEW</span>
-              )}
-              <div className="category-rows">
+              <div
+                className="category-rows"
+                style={{ ["--max-row-cols" as string]: String(maxRowCols) }}
+              >
                 {categoryRows.map((row, rowIndex) => (
-                  <div
-                    className="category-row"
-                    key={`category-row-${rowIndex}`}
-                    style={{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }}
-                  >
+                  <div className="category-row" key={`category-row-${rowIndex}`}>
                     {row.map((group) => (
                       <CategoryTable
                         key={group.category}
@@ -1195,10 +1312,6 @@ function SportsNoticeBoard() {
                     ))}
                   </div>
                 ))}
-              </div>
-              <div className="board-specimen-mark">
-                <span />
-                ATHLETICS · {widthFt} × {heightFt} FT
               </div>
             </div>
           </div>

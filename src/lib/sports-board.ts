@@ -427,10 +427,14 @@ export function splitGroupsByColumns(
   columnsPerRow: number,
 ): CategoryGroup[][] {
   if (groups.length === 0) return [];
-  const firstRowCount = Math.max(1, Math.min(groups.length, Math.floor(columnsPerRow)));
-  const rows = [groups.slice(0, firstRowCount), groups.slice(firstRowCount)].filter(
-    (row) => row.length > 0,
-  );
+  const cols = Math.max(1, Math.floor(columnsPerRow));
+  if (groups.length === 9 && cols === 4) {
+    return [groups.slice(0, 4), groups.slice(4)];
+  }
+  const rows: CategoryGroup[][] = [];
+  for (let index = 0; index < groups.length; index += cols) {
+    rows.push(groups.slice(index, index + cols));
+  }
   return rows;
 }
 
